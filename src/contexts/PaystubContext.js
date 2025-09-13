@@ -25,7 +25,7 @@ export const PaystubProvider = ({ children }) => {
       setPaystubs([]);
       setLoading(false);
     }
-  }, [user]);
+  }, [user, loadPaystubs]);
 
   const loadPaystubs = async () => {
     try {
@@ -71,7 +71,7 @@ export const PaystubProvider = ({ children }) => {
         const fileExt = paystubData.attachment.name.split('.').pop();
         const fileName = `${Date.now()}_${paystubData.employeeId}.${fileExt}`;
         
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from('paystub-attachments')
           .upload(fileName, paystubData.attachmentData);
 
@@ -119,7 +119,7 @@ export const PaystubProvider = ({ children }) => {
         const fileExt = updateData.attachment.name.split('.').pop();
         const fileName = `${Date.now()}_${updateData.employeeId}.${fileExt}`;
         
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from('paystub-attachments')
           .upload(fileName, updateData.attachmentData);
 
