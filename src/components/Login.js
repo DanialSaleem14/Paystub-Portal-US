@@ -9,7 +9,6 @@ const Login = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [allEmployees, setAllEmployees] = useState([]);
   const [showSignup, setShowSignup] = useState(false);
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
@@ -20,16 +19,6 @@ const Login = () => {
       navigate('/dashboard');
     }
   }, [user, navigate]);
-
-  // Load all employees for debugging
-  useEffect(() => {
-    const defaultEmployees = [
-      { id: 'emp001', name: 'John Doe', email: 'john.doe@company.com' },
-      { id: 'emp002', name: 'Jane Smith', email: 'jane.smith@company.com' },
-      { id: 'emp003', name: 'Mike Johnson', email: 'mike.johnson@company.com' }
-    ];
-    setAllEmployees(defaultEmployees);
-  }, []);
 
   const handleChange = (e) => {
     setFormData({

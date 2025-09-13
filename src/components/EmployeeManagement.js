@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { usePaystubs } from '../contexts/PaystubContext';
-import { useAuth } from '../contexts/AuthContext';
 
 const EmployeeManagement = () => {
   const { getEmployees, updateEmployeeNameInPaystubs } = usePaystubs();
-  const { user } = useAuth();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [employeeForm, setEmployeeForm] = useState({
     employeeId: '',
@@ -24,7 +22,7 @@ const EmployeeManagement = () => {
   // Load all employees (from paystubs + created employees)
   useEffect(() => {
     loadAllEmployees();
-  }, []);
+  }, [employees]);
 
   const loadAllEmployees = () => {
     // Get employees from paystubs
