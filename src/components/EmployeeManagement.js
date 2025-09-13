@@ -3,7 +3,7 @@ import { usePaystubs } from '../contexts/PaystubContext';
 import { useAuth } from '../contexts/AuthContext';
 
 const EmployeeManagement = () => {
-  const { getEmployees } = usePaystubs();
+  const { getEmployees, updateEmployeeNameInPaystubs } = usePaystubs();
   const { user } = useAuth();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [employeeForm, setEmployeeForm] = useState({
@@ -152,6 +152,10 @@ const EmployeeManagement = () => {
       const updatedCredentials = [...existingCredentials, newEmployee];
       localStorage.setItem('employee_credentials', JSON.stringify(updatedCredentials));
       
+      // Debug logging
+      console.log('Employee created:', newEmployee);
+      console.log('All stored credentials:', JSON.parse(localStorage.getItem('employee_credentials') || '[]'));
+      
       setSuccessMessage(`Employee created successfully! Login credentials: ID: ${employeeForm.employeeId}, Password: ${employeeForm.password}`);
       
       // Reset form
@@ -250,6 +254,11 @@ const EmployeeManagement = () => {
       });
       
       localStorage.setItem('employee_credentials', JSON.stringify(updatedCredentials));
+      
+      // Update employee name in all existing paystubs
+      if (employeeForm.name !== editingEmployee.name) {
+        updateEmployeeNameInPaystubs(editingEmployee.id, employeeForm.name);
+      }
       
       setSuccessMessage('Employee updated successfully!');
       handleClose();

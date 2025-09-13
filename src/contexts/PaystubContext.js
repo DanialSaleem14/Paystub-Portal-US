@@ -192,6 +192,21 @@ export const PaystubProvider = ({ children }) => {
     }
   };
 
+  const updateEmployeeNameInPaystubs = (employeeId, newName) => {
+    const updatedPaystubs = paystubs.map(paystub => {
+      if (paystub.employeeId === employeeId) {
+        return {
+          ...paystub,
+          employeeName: newName
+        };
+      }
+      return paystub;
+    });
+    
+    setPaystubs(updatedPaystubs);
+    localStorage.setItem('paystubs', JSON.stringify(updatedPaystubs));
+  };
+
   const value = {
     paystubs,
     addPaystub,
@@ -199,7 +214,8 @@ export const PaystubProvider = ({ children }) => {
     deletePaystub,
     getPaystubsByEmployee,
     getEmployees,
-    downloadAttachment
+    downloadAttachment,
+    updateEmployeeNameInPaystubs
   };
 
   return (

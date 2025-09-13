@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
 const Login = () => {
@@ -8,7 +8,21 @@ const Login = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [allEmployees, setAllEmployees] = useState([]);
   const { login } = useAuth();
+
+  // Load all employees for debugging
+  useEffect(() => {
+    const defaultEmployees = [
+      { id: 'emp001', name: 'John Doe', email: 'john.doe@company.com' },
+      { id: 'emp002', name: 'Jane Smith', email: 'jane.smith@company.com' },
+      { id: 'emp003', name: 'Mike Johnson', email: 'mike.johnson@company.com' }
+    ];
+    
+    const createdEmployees = JSON.parse(localStorage.getItem('employee_credentials') || '[]');
+    const all = [...defaultEmployees, ...createdEmployees];
+    setAllEmployees(all);
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -24,8 +38,10 @@ const Login = () => {
     setError('');
 
     try {
+      console.log('Attempting login with:', formData.userId, formData.password);
       await login(formData.userId, formData.password);
     } catch (err) {
+      console.error('Login error:', err);
       setError('Invalid user ID or password');
     } finally {
       setLoading(false);
@@ -79,10 +95,10 @@ const Login = () => {
             <div style={{ marginTop: '30px', fontSize: '14px', color: '#666' }}>
               <h4>Demo Credentials:</h4>
               <p><strong>Admin:</strong> ID: admin, Password: admin123</p>
-              <p><strong>Existing Employees:</strong></p>
-              <p>ID: emp001, Password: emp123 (John Doe)</p>
-              <p>ID: emp002, Password: emp123 (Jane Smith)</p>
-              <p>ID: emp003, Password: emp123 (Mike Johnson)</p>
+              <p><strong>Available Employees:</strong></p>
+              {allEmployees.map((emp, index) => (
+                <p key={index}>ID: {emp.id}, Password: {emp.password || 'emp123'} ({emp.name})</p>
+              ))}
               <p style={{ marginTop: '10px', fontStyle: 'italic' }}>
                 <strong>Note:</strong> Admin can create new employees with custom credentials
               </p>

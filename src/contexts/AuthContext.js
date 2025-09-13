@@ -47,6 +47,10 @@ export const AuthProvider = ({ children }) => {
         const storedEmployeeCredentials = JSON.parse(localStorage.getItem('employee_credentials') || '[]');
         const allEmployeeCredentials = [...defaultEmployeeCredentials, ...storedEmployeeCredentials];
 
+        // Debug logging (remove in production)
+        console.log('Login attempt:', { userId, password });
+        console.log('Available employees:', allEmployeeCredentials.map(emp => ({ id: emp.id, name: emp.name })));
+
         // Check employee credentials
         const employee = allEmployeeCredentials.find(
           emp => emp.id === userId && emp.password === password
