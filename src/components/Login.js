@@ -1,15 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
   const [formData, setFormData] = useState({
-    userId: '',
+    email: '',
     password: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [allEmployees, setAllEmployees] = useState([]);
-  const { login } = useAuth();
+  const [showSignup, setShowSignup] = useState(false);
+  const { signIn, signUp, user } = useAuth();
+  const navigate = useNavigate();
+
+  // Redirect if user is already logged in
+  useEffect(() => {
+    if (user) {
+      navigate('/dashboard');
+    }
+  }, [user, navigate]);
 
   // Load all employees for debugging
   useEffect(() => {
@@ -18,10 +28,7 @@ const Login = () => {
       { id: 'emp002', name: 'Jane Smith', email: 'jane.smith@company.com' },
       { id: 'emp003', name: 'Mike Johnson', email: 'mike.johnson@company.com' }
     ];
-    
-    const createdEmployees = JSON.parse(localStorage.getItem('employee_credentials') || '[]');
-    const all = [...defaultEmployees, ...createdEmployees];
-    setAllEmployees(all);
+    setAllEmployees(defaultEmployees);
   }, []);
 
   const handleChange = (e) => {
@@ -38,11 +45,40 @@ const Login = () => {
     setError('');
 
     try {
-      console.log('Attempting login with:', formData.userId, formData.password);
-      await login(formData.userId, formData.password);
+      console.log('Attempting login with:', formData.email);
+      const result = await signIn(formData.email, formData.password);
+      
+      if (!result.success) {
+        setError(result.error || 'Invalid email or password');
+      }
     } catch (err) {
       console.error('Login error:', err);
-      setError('Invalid user ID or password');
+      setError('Login failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const result = await signUp(formData.email, formData.password, {
+        name: formData.name || 'Admin',
+        role: 'admin'
+      });
+      
+      if (result.success) {
+        setError('Account created successfully! Please check your email to verify your account.');
+        setShowSignup(false);
+      } else {
+        setError(result.error || 'Signup failed');
+      }
+    } catch (err) {
+      console.error('Signup error:', err);
+      setError('Signup failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -61,15 +97,15 @@ const Login = () => {
             )}
             <form onSubmit={handleSubmit}>
               <div className="form-group">
-                <label htmlFor="userId">User ID:</label>
+                <label htmlFor="email">Email:</label>
                 <input
-                  type="text"
-                  id="userId"
-                  name="userId"
-                  value={formData.userId}
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
                   onChange={handleChange}
                   required
-                  placeholder="Enter your User ID"
+                  placeholder="Enter your email"
                 />
               </div>
               <div className="form-group">
@@ -91,16 +127,84 @@ const Login = () => {
               >
                 {loading ? 'Logging in...' : 'Login'}
               </button>
+              <button
+                type="button"
+                onClick={() => setShowSignup(true)}
+                className="btn"
+                style={{ marginLeft: '10px', backgroundColor: '#28a745', color: 'white' }}
+              >
+                Create Admin Account
+              </button>
             </form>
+
+            {showSignup && (
+              <div style={{ marginTop: '30px', padding: '20px', border: '1px solid #ddd', borderRadius: '5px', backgroundColor: '#f9f9f9' }}>
+                <h3 style={{ marginBottom: '15px', color: '#007bff' }}>Create Admin Account</h3>
+                <form onSubmit={handleSignup}>
+                  <div className="form-group">
+                    <label htmlFor="signupName">Full Name:</label>
+                    <input
+                      type="text"
+                      id="signupName"
+                      name="name"
+                      value={formData.name || ''}
+                      onChange={handleChange}
+                      required
+                      placeholder="Enter your full name"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="signupEmail">Email:</label>
+                    <input
+                      type="email"
+                      id="signupEmail"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      placeholder="Enter your email"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="signupPassword">Password:</label>
+                    <input
+                      type="password"
+                      id="signupPassword"
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      required
+                      minLength="6"
+                      placeholder="Enter your password (min 6 characters)"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="btn"
+                    disabled={loading}
+                    style={{ backgroundColor: '#007bff', color: 'white' }}
+                  >
+                    {loading ? 'Creating Account...' : 'Create Admin Account'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowSignup(false)}
+                    className="btn"
+                    style={{ marginLeft: '10px' }}
+                  >
+                    Back to Login
+                  </button>
+                </form>
+              </div>
+            )}
+
             <div style={{ marginTop: '30px', fontSize: '14px', color: '#666' }}>
-              <h4>Demo Credentials:</h4>
-              <p><strong>Admin:</strong> ID: admin, Password: admin123</p>
-              <p><strong>Available Employees:</strong></p>
-              {allEmployees.map((emp, index) => (
-                <p key={index}>ID: {emp.id}, Password: {emp.password || 'emp123'} ({emp.name})</p>
-              ))}
+              <h4>Getting Started:</h4>
+              <p><strong>Step 1:</strong> Create an admin account using the "Create Admin Account" button above</p>
+              <p><strong>Step 2:</strong> Login with your admin credentials</p>
+              <p><strong>Step 3:</strong> Create employees and manage paystubs</p>
               <p style={{ marginTop: '10px', fontStyle: 'italic' }}>
-                <strong>Note:</strong> Admin can create new employees with custom credentials
+                <strong>Note:</strong> This is a secure online system. All data is stored in the cloud database.
               </p>
             </div>
           </div>
