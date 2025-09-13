@@ -53,7 +53,7 @@ const Login = () => {
       <div className="login-container">
         <div className="card">
           <div className="login-form">
-            <h2>Paystub Portal Login</h2>
+            <h2>SOL MAN ENERGY CONSULTANTS - Login</h2>
             {error && (
               <div className="alert alert-error">
                 {error}

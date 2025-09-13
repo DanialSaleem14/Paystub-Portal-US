@@ -142,7 +142,7 @@ const PaystubList = ({ paystubs, onEdit, onView, isAdmin = false }) => {
       <body>
         <div class="paystub-container">
           <div class="header">
-            <div class="company-name">PAYSTUB PORTAL</div>
+            <div class="company-name">SOL MAN ENERGY CONSULTANTS</div>
             <div class="paystub-title">PAYROLL STATEMENT</div>
             <div class="pay-period">Pay Period: ${paystub.payPeriod}</div>
             <div class="pay-period">Pay Date: ${paystub.payDate ? new Date(paystub.payDate).toLocaleDateString() : 'N/A'}</div>

@@ -11,7 +11,7 @@ const Header = () => {
   return (
     <header className="header">
       <div className="container">
-        <h1>Paystub Portal</h1>
+        <h1>SOL MAN ENERGY CONSULTANTS - Paystub Portal</h1>
         {user && (
           <div style={{ textAlign: 'center' }}>
             <p>Welcome, {user.name} ({user.role})</p>
